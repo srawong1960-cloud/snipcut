@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>snipcut v0.4 - Local-First Creator NLE &amp; Caption Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <canvas id="pixel-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top-Right Quick Controls Dock (SFX + Dark Mode - Static at Top) -->
+    <nav class="utility-bar" aria-label="Quick Studio Controls">
+      <div class="utility-dock">
+        <button type="button" class="toon-btn sfx-toggle-btn" id="btn-sfx-toggle" aria-pressed="true" aria-label="Toggle Sound Effects" title="Toggle Sound Effects">
+          <svg class="btn-icon icon-sfx-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="btn-icon icon-sfx-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="sfx-toggle-label">SFX: On</span>
+          <span class="status-pip" aria-hidden="true"></span>
+        </button>
+        <span class="utility-divider" aria-hidden="true"></span>
+        <button type="button" class="toon-btn theme-toggle-btn" id="btn-theme-toggle" aria-pressed="false" aria-label="Toggle Dark / Light Mode" title="Toggle Dark / Light Mode">
+          <svg class="btn-icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="btn-icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+            <line x1="12" y1="20" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4" y2="12"></line>
+            <line x1="20" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+          </svg>
+          <span id="theme-toggle-label">Dark Mode</span>
+          <span class="status-pip" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Studio Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">snipcut v0.4</h1>
+          <p class="brand-sub">100% Local-First NLE, Smart Cutter &amp; Caption Studio</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span id="ffmpegBadge" class="tag-pill">Checking FFmpeg...</span>
+        <span id="whisperBadge" class="tag-pill hidden">Whisper Ready</span>
+        <span class="tag-pill sky" title="Bound strictly to loopback (127.0.0.1 / ::1). Zero cloud uploads.">127.0.0.1 Offline</span>
+      </div>
+    </header>
+
+    <!-- Empty / Drop State -->
+    <section id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop video or audio recordings">
+      <input id="fileInput" type="file" multiple accept=".mp4,.mkv,.mov,.webm,.m4v,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+      <div class="drop-inner">
+        <div class="drop-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 92" width="120" height="92" fill="none">
+            <rect x="14" y="28" width="84" height="54" rx="10" fill="#5B9EC9" stroke="#1F2328" stroke-width="3.5"></rect>
+            <g transform="rotate(-9 16 28)">
+              <rect x="14" y="10" width="84" height="18" rx="6" fill="#DFB045" stroke="#1F2328" stroke-width="3.5"></rect>
+              <path d="M28 10 21 28M46 10 39 28M64 10 57 28M82 10 75 28" stroke="#1F2328" stroke-width="3.5" stroke-linecap="round"></path>
+            </g>
+            <rect x="24" y="39" width="64" height="33" rx="6" fill="#ECE6D8" stroke="#1F2328" stroke-width="3"></rect>
+            <path d="M33 56v-6M41 56v-11M49 56v-4M57 56v-12M65 56v-7M73 56v-10M81 56v-5" stroke="#58B395" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M33 56v6M41 56v11M49 56v4M57 56v12M65 56v7M73 56v10M81 56v5" stroke="#58B395" stroke-width="3.5" stroke-linecap="round"></path>
+            <circle cx="96" cy="70" r="14" fill="#DC7680" stroke="#1F2328" stroke-width="3.2"></circle>
+            <path d="M91 65l10 10M101 65l-10 10" stroke="#1F2328" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+        </div>
+
+        <span class="tag-pill mint">Zero Subscriptions / Zero Cloud Uploads / Zero Watermarks</span>
+        <h2>Drop one or more videos or audio recordings</h2>
+        <p class="drop-sub">
+          Replace paid silence-cutters and caption tools locally: magnetic NLE timeline with Razor split &amp; zoom,
+          live styled subtitle editor, Studio Voice Polish, -14 LUFS loudness lock, all aspect ratios, and 1-click Creator Pack export.
+        </p>
+
+        <div class="drop-actions">
+          <div class="drop-btn-row">
+            <button id="browseBtn" type="button" class="toon-btn toon-btn--yellow">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4"></path>
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+              </svg>
+              <span>Choose Local File(s)</span>
+            </button>
+            <button id="tryDemoBtn" type="button" class="toon-btn toon-btn--sky">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span>Try Instant Demo Clip</span>
+            </button>
+          </div>
+          <div class="format-chips" aria-label="Supported formats">
+            <span class="tag-pill">MP4</span>
+            <span class="tag-pill">MOV</span>
+            <span class="tag-pill">MKV</span>
+            <span class="tag-pill">WEBM</span>
+            <span class="tag-pill">MP3</span>
+            <span class="tag-pill">WAV</span>
+            <span class="tag-pill">M4A</span>
+            <span class="tag-pill">FLAC</span>
+            <span class="tag-pill">OGG</span>
+            <span class="tag-pill">AAC</span>
+          </div>
+        </div>
+
+        <div class="feature-pillars" aria-label="Local studio capabilities">
+          <div class="pillar-card">
+            <strong>NLE Smart Cutter</strong>
+            <span>Auto silence cut or 4x speed-up, Razor Split (C), Magnetic Snap &amp; Zoom</span>
+          </div>
+          <div class="pillar-card">
+            <strong>Live Caption Studio</strong>
+            <span>Local Whisper / SRT editor, live video preview &amp; 3 burned-in styles</span>
+          </div>
+          <div class="pillar-card">
+            <strong>Broadcast &amp; NLE Pack</strong>
+            <span>Voice Polish, -14 LUFS, 16:9 / 9:16 / 4:5 / 1:1 &amp; Resolve / Premiere ZIP</span>
+          </div>
+        </div>
+        <div id="uploadStatus" class="upload-status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Main Studio Workbench -->
+    <main id="studioShell" class="studio-grid hidden">
+      <!-- Full-Span Session Queue & Project Bar -->
+      <section class="panel-card full-span session-bar" aria-label="Batch Queue and Project Controls">
+        <div class="session-queue-wrap">
+          <span class="session-label">Clip Queue</span>
+          <div id="jobQueueList" class="queue-chips" role="tablist" aria-label="Loaded media clips"></div>
+          <button id="addQueueBtn" type="button" class="toon-btn toon-btn--sm toon-btn--mint" title="Add more videos or audio files to the queue">+ Add Clips</button>
+        </div>
+        <div class="session-project-actions">
+          <input id="projectFileInput" type="file" accept=".json,.snipcut.json" hidden>
+          <button id="saveProjectBtn" type="button" class="toon-btn toon-btn--sm" data-tip="Download a lightweight .snipcut.json project file with all cuts, sliders, audio settings, and edited captions.">Save Project</button>
+          <button id="loadProjectBtn" type="button" class="toon-btn toon-btn--sm" data-tip="Restore cuts, settings, and captions from a previously saved .snipcut.json file.">Load Project</button>
+        </div>
+      </section>
+      <!-- Panel 1: Preview Stage, Formats & Export Subprocess -->
+      <section class="panel-card" aria-labelledby="preview-heading">
+        <div class="section-head">
+          <h2 id="preview-heading" class="section-title">1. Preview &amp; Export Desk</h2>
+          <span class="section-caption">Local FFmpeg Pipeline</span>
+        </div>
+
+        <div class="file-meta-bar">
+          <div class="file-identity">
+            <span id="fileNameLabel" class="file-name">clip.mp4</span>
+            <span id="fileSpecLabel" class="file-spec mono">1920x1080 | 30.00 fps</span>
+          </div>
+          <button id="newFileBtn" type="button" class="toon-btn toon-btn--sm">New File</button>
+        </div>
+
+        <div class="player-frame">
+          <video id="videoPreview" class="media-player" controls playsinline preload="metadata"></video>
+          <audio id="audioPreview" class="media-player hidden" controls preload="metadata"></audio>
+          <div id="liveCaptionOverlay" class="live-caption-overlay style-classic hidden" aria-live="off"></div>
+        </div>
+
+        <div class="vu-meter-row" aria-label="Live Audio Level Meter">
+          <span class="vu-label">VU</span>
+          <div id="vuMeterBars" class="vu-bars" aria-hidden="true"></div>
+          <span id="vuDbReadout" class="vu-db mono">-inf dB</span>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <div class="label-with-tip">
+              <label for="formatSelect">Output Format</label>
+              <button type="button" class="tip-badge" aria-label="Explain Output Format" data-tip="Choose rendered video/audio (MP4, MP3, WAV), timeline files for Resolve or Premiere (FCPXML, EDL), retimed SRT captions, or YouTube Chapters.">?</button>
+            </div>
+            <select id="formatSelect">
+              <option value="mp4">MP4 Video (Tightened Cut)</option>
+              <option value="bundle">Creator Pack (.zip: MP4 + Resolve + Premiere + SRT)</option>
+              <option value="mp3">MP3 Audio Only</option>
+              <option value="wav">WAV Uncompressed Audio</option>
+              <option value="fcpxml">FCPXML v1.9 (Resolve / FCP / CapCut)</option>
+              <option value="edl">EDL CMX 3600 (Premiere / Resolve)</option>
+              <option value="srt">Retimed Subtitles (.srt)</option>
+              <option value="chapters">YouTube Chapters (.txt)</option>
+              <option value="manifest">Project Manifest (.json)</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="aspectGroup">
+            <div class="label-with-tip">
+              <label for="aspectSelect">Aspect Reframe</label>
+              <button type="button" class="tip-badge" aria-label="Explain Aspect Reframe" data-tip="Resize video for YouTube (16:9), Shorts/Reels (9:16), IG Feed (4:5), or Square (1:1). Blur Fit keeps the whole frame over a blurred background; Center Crop fills the screen.">?</button>
+            </div>
+            <select id="aspectSelect">
+              <option value="original">Original Resolution</option>
+              <option value="16:9-blur">16:9 Widescreen (Blur Fit - 1080p)</option>
+              <option value="16:9-crop">16:9 Widescreen (Center Crop - 1080p)</option>
+              <option value="9:16-blur">9:16 Vertical (Blur Fit - Shorts / Reels)</option>
+              <option value="9:16-crop">9:16 Vertical (Center Crop - Shorts / Reels)</option>
+              <option value="4:5-blur">4:5 Portrait Feed (Blur Fit - IG / FB)</option>
+              <option value="4:5-crop">4:5 Portrait Feed (Center Crop - IG / FB)</option>
+              <option value="1:1-blur">1:1 Square (Blur Fit)</option>
+              <option value="1:1-crop">1:1 Square (Center Crop)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group" id="audioTrackGroup" style="margin-bottom: 12px;">
+          <div class="label-with-tip">
+            <label for="audioTrackSelect">Audio Track Selection</label>
+            <button type="button" class="tip-badge" aria-label="Explain Audio Track Selection" data-tip="Pick which microphone or audio channel to use when cutting (useful for OBS recordings with separate mic and game tracks, or mix all tracks together).">?</button>
+          </div>
+          <select id="audioTrackSelect">
+            <option value="0">Track 1 (Primary Audio)</option>
+          </select>
+        </div>
+
+        <div class="subtitle-box">
+          <div class="sub-head">
+            <span>Subtitles (.srt / .vtt)</span>
+            <div class="sub-actions">
+              <input id="subFileInput" type="file" accept=".srt,.vtt" hidden>
+              <button id="attachSubBtn" type="button" class="toon-btn toon-btn--sm">Attach File</button>
+              <button id="autoSubBtn" type="button" class="toon-btn toon-btn--sky toon-btn--sm" data-tip="Runs 100% local speech-to-text via whisper-cli or FFmpeg's built-in whisper filter (no cloud upload).">Auto-Subtitle</button>
+            </div>
+          </div>
+          <div id="subFileStatus" class="sub-status">No subtitle file attached</div>
+          <div class="toggle-row" id="burnSubRow" data-toggle-row>
+            <div class="toggle-text">
+              <strong>Burn Captions onto Video</strong>
+              <span>Draws timed subtitles directly on the exported MP4</span>
+            </div>
+            <button type="button" class="toon-switch" role="switch" aria-checked="false" id="sw-burn-sub" aria-label="Burn captions onto video" disabled>
+              <span class="toon-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="caption-style-row" id="captionStyleRow" role="group" aria-label="Caption Visual Style">
+            <span class="caption-style-label">Caption Style</span>
+            <div class="caption-style-pills">
+              <button type="button" class="style-pill is-active" data-cap-style="classic" aria-pressed="true">Classic</button>
+              <button type="button" class="style-pill" data-cap-style="pop" aria-pressed="false">Viral Pop</button>
+              <button type="button" class="style-pill" data-cap-style="box" aria-pressed="false">Cinema Box</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-showcase-grid">
+          <button type="button" class="toon-btn toon-btn--yellow" id="btn-analyze">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="blade-top">
+                <circle cx="6" cy="6" r="3"></circle>
+                <line x1="8.12" y1="8.12" x2="20" y2="20"></line>
+              </g>
+              <circle cx="6" cy="18" r="3"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            </svg>
+            <span id="analyze-label">Analyze Silence</span>
+          </button>
+
+          <button type="button" class="toon-btn toon-btn--sky" id="btn-export">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"></path>
+              <path d="m7 10 5 5 5-5"></path>
+              <path d="M5 21h14"></path>
+            </svg>
+            <span>Export Cut</span>
+          </button>
+
+          <button type="button" class="toon-btn toon-btn--coral" id="btn-cancel-render" disabled>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect>
+            </svg>
+            <span>Cancel</span>
+          </button>
+        </div>
+
+        <div id="render-box" class="render-box hidden" aria-live="polite">
+          <div class="render-top">
+            <span id="render-status-text">Ready to export</span>
+            <span id="render-pct-text" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="render-progress-fill"></div>
+          </div>
+          <div class="download-row">
+            <a id="downloadLink" class="toon-btn toon-btn--mint toon-btn--full hidden" href="#" download>Download Output</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Presets, Segmented Switch, Toggles & Sliders -->
+      <section class="panel-card" aria-labelledby="controls-heading">
+        <div class="section-head">
+          <h2 id="controls-heading" class="section-title">2. Creator Presets &amp; Polish</h2>
+          <span id="activePresetLabel" class="tag-pill">Custom</span>
+        </div>
+
+        <p class="sub-label">Creator Presets (1-Click)</p>
+        <div id="presetGrid" class="preset-grid" role="radiogroup" aria-label="Creator Presets"></div>
+
+        <div class="sub-label label-with-tip">
+          <span>What to Do with Silent Gaps</span>
+          <button type="button" class="tip-badge" aria-label="Explain Silence Handling" data-tip="Choose whether to delete pauses completely (Remove Silence) or play through pauses 4x faster (Speed-Up 4x) to keep tutorials visual.">?</button>
+        </div>
+        <div class="segmented-switch" id="pacing-switch" data-mode="remove" role="group" aria-label="What to do with silent gaps">
+          <div class="segmented-thumb" aria-hidden="true"></div>
+          <button type="button" class="seg-option" data-mode-val="remove" aria-pressed="true" data-tip="Delete dead air and join speech clips back-to-back (best for talking-head videos and podcasts).">Remove Silence</button>
+          <button type="button" class="seg-option" data-mode-val="fast_forward" aria-pressed="false" data-tip="Keep silent pauses in the video but play them 4x faster (best for tutorials, coding, cooking, or screen recordings).">Speed-Up 4x</button>
+        </div>
+        <p id="pacing-help" class="control-help">Deletes silent gaps completely for snappy jump cuts (great for talking heads &amp; podcasts).</p>
+
+        <p class="sub-label">Audio Cleanup &amp; Preview</p>
+        <div class="toggle-list">
+          <div class="toggle-row" data-toggle-row>
+            <div class="toggle-text">
+              <div class="label-with-tip">
+                <strong>Preview Cuts Live</strong>
+                <button type="button" class="tip-badge" aria-label="Explain Preview Cuts Live" data-tip="Automatically jumps over or fast-forwards through red silent regions when you play the video preview in this studio.">?</button>
+              </div>
+              <span>Skips or speeds up silent gaps while you preview</span>
+            </div>
+            <button type="button" class="toon-switch" role="switch" aria-checked="true" id="sw-live-preview" aria-label="Preview Cuts Live">
+              <span class="toon-switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="toggle-row" data-toggle-row>
+            <div class="toggle-text">
+              <div class="label-with-tip">
+                <strong>Studio Voice Polish</strong>
+                <button type="button" class="tip-badge" aria-label="Explain Studio Voice Polish" data-tip="Runs FFmpeg high-pass (80 Hz rumble cut), afftdn noise reduction, and vocal compression for clearer speech.">?</button>
+              </div>
+              <span>Reduces background hum &amp; evens out voice volume</span>
+            </div>
+            <button type="button" class="toon-switch" role="switch" aria-checked="false" id="sw-voice-polish" aria-label="Studio Voice Polish">
+              <span class="toon-switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="toggle-row" data-toggle-row>
+            <div class="toggle-text">
+              <div class="label-with-tip">
+                <strong>Loudnorm -14 LUFS</strong>
+                <button type="button" class="tip-badge" aria-label="Explain Loudnorm" data-tip="Normalizes export volume to -14 LUFS broadcast standard while locking your original sample rate (44.1 / 48 kHz).">?</button>
+              </div>
+              <span>Matches standard volume for YouTube, TikTok &amp; Podcasts</span>
+            </div>
+            <button type="button" class="toon-switch" role="switch" aria-checked="false" id="sw-loudnorm" aria-label="Loudnorm -14 LUFS">
+              <span class="toon-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sliders-box">
+          <div class="sliders-head">
+            <span>Fine-Tune Detection</span>
+            <button id="resetParamsBtn" type="button" class="toon-btn toon-btn--sm">Reset</button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <div class="label-with-tip">
+                <label for="noiseSlider">Noise Threshold</label>
+                <button type="button" class="tip-badge" aria-label="Explain Noise Threshold" data-tip="Volume cutoff between speech and silence. Slide right (e.g. -25 dB) to cut noisy rooms harder; slide left (e.g. -40 dB) to keep soft whispers.">?</button>
+              </div>
+              <span id="noiseValue" class="value-badge mono">-30 dB</span>
+            </div>
+            <input id="noiseSlider" type="range" min="-50" max="-15" step="1" value="-30">
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <div class="label-with-tip">
+                <label for="minSilenceSlider">Min Silence Span</label>
+                <button type="button" class="tip-badge" aria-label="Explain Min Silence Span" data-tip="Shortest pause before cutting. Lower (0.25s) feels fast and punchy; higher (0.65s) keeps natural breathing pauses.">?</button>
+              </div>
+              <span id="minSilenceValue" class="value-badge mono">0.45 s</span>
+            </div>
+            <input id="minSilenceSlider" type="range" min="0.20" max="2.00" step="0.05" value="0.45">
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <div class="label-with-tip">
+                <label for="padSlider">Speech Padding</label>
+                <button type="button" class="tip-badge" aria-label="Explain Speech Padding" data-tip="Extra buffer kept before and after each spoken phrase so the start and end of words never feel clipped.">?</button>
+              </div>
+              <span id="padValue" class="value-badge mono">0.12 s</span>
+            </div>
+            <input id="padSlider" type="range" min="0.00" max="0.40" step="0.02" value="0.12">
+          </div>
+          <div id="analyzeNote" class="section-caption">Adjust sliders or pick a preset to recompute timeline cuts.</div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Full-Span Professional NLE Sound Timeline & Segment Inspector -->
+      <section class="panel-card full-span" aria-labelledby="timeline-heading">
+        <div class="section-head">
+          <h2 id="timeline-heading" class="section-title">3. NLE Sound Timeline &amp; Studio Inspector</h2>
+          <span class="shortcut-hint">
+            <kbd>Space</kbd> Play
+            <kbd>C</kbd> Split
+            <kbd>M</kbd> Snap
+            <kbd>S</kbd> Skip
+            <kbd>Ctrl+Z</kbd> Undo
+          </span>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-label">Original</div>
+            <div class="stat-val" id="stat-orig">00:00.0</div>
+            <div class="stat-sub" id="stat-orig-sub">0 spans</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-label">Tightened</div>
+            <div class="stat-val" id="stat-tight">00:00.0</div>
+            <div class="stat-sub" id="stat-mode-sub">Mode: Remove Silence</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Time Saved</div>
+            <div class="stat-val" id="stat-saved">0.0s (0%)</div>
+            <div class="stat-sub" id="stat-kept-sub">100% runtime kept</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cut Spans</div>
+            <div class="stat-val" id="stat-cuts">0 cuts</div>
+            <div class="stat-sub" id="stat-thresh-sub">Threshold: -30dB | 0.45s</div>
+          </div>
+        </div>
+
+        <div class="waveform-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="toon-btn toon-btn--yellow toon-btn--sm toon-btn--pill" id="btn-play-preview">
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span id="play-label">Play Jump-Cut Preview</span>
+            </button>
+
+            <div class="timecode-readout" aria-live="off">
+              <span class="tc-dot" id="tc-dot" aria-hidden="true"></span>
+              <span id="tc-current">00:00.0</span>
+              <span class="tc-sep">/</span>
+              <span id="tc-total">00:00.0</span>
+              <span class="tc-sep">|</span>
+              <span class="tc-clip-tag" id="tc-active-clip">Ready</span>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" class="toon-btn toon-btn--sm toon-btn--coral" id="btn-split-playhead" data-tip="Razor Tool (C): Split the clip directly under the yellow playhead into two independent segments.">
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+              <span>Split (C)</span>
+            </button>
+            <div class="zoom-controls" aria-label="Timeline Zoom">
+              <button type="button" class="toon-btn toon-btn--sm zoom-btn" id="btn-zoom-out" aria-label="Zoom out timeline" title="Zoom Out">-</button>
+              <span id="zoom-label" class="zoom-badge mono">1x</span>
+              <button type="button" class="toon-btn toon-btn--sm zoom-btn" id="btn-zoom-in" aria-label="Zoom in timeline" title="Zoom In">+</button>
+            </div>
+            <button type="button" class="toon-btn toon-btn--sm" id="btn-undo" disabled>
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6"></path>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+              </svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="toon-btn toon-btn--sm" id="btn-redo" disabled>
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 7v6h-6"></path>
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+              </svg>
+              <span>Redo</span>
+            </button>
+            <button type="button" class="toon-btn toon-btn--mint toon-btn--sm" id="btn-keep-all">Keep All</button>
+            <button type="button" class="toon-btn toon-btn--sm" id="btn-reset-segs">Reset to Auto</button>
+            <button type="button" class="toon-btn toon-btn--sm snap-toggle-btn" id="btn-snap-toggle" aria-pressed="true" data-tip="Magnetic Aim-Assist: snaps the yellow playhead to clip cut edges while dragging (hold Shift to temporarily bypass).">
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 15v-5a6 6 0 0 1 12 0v5"></path>
+                <path d="M6 15v4"></path>
+                <path d="M18 15v4"></path>
+                <line x1="6" y1="15" x2="9" y2="15"></line>
+                <line x1="15" y1="15" x2="18" y2="15"></line>
+              </svg>
+              <span id="snap-toggle-label">Snap: On</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nle-timeline-frame">
+          <div class="nle-scroll-viewport" id="nle-scroll-viewport">
+            <div class="nle-scroll-track" id="nle-scroll-track">
+              <div class="nle-ruler" id="nle-ruler" aria-label="Drag ruler to scrub timeline" data-tip="Click or drag anywhere on the ruler or yellow playhead to scrub"></div>
+
+              <div class="waveform-stage" id="waveform-stage" aria-label="Interactive NLE Sound Timeline">
+                <div class="threshold-guide" id="threshold-guide" aria-hidden="true">
+                  <span class="threshold-badge" id="threshold-badge">THR -30dB</span>
+                </div>
+                <div class="snap-guide" id="snap-guide" aria-hidden="true"></div>
+                <div class="playhead" id="playhead" role="slider" tabindex="0" aria-label="Timeline Playhead Scrubber">
+                  <div class="playhead-handle" id="playhead-handle" title="Drag playhead to scrub (Shift = free without snap)"></div>
+                  <span class="playhead-scrub-pill" id="playhead-scrub-pill">00:00.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nle-legend">
+            <div class="legend-items">
+              <span class="legend-item"><span class="legend-swatch mint"></span> Keep (Speech / Manual Keep)</span>
+              <span class="legend-item"><span class="legend-swatch coral"></span> Cut / 4x Silence Span</span>
+            </div>
+            <span>Drag yellow playhead to scrub | C: Split | M: Snap | Shift: Free drag</span>
+          </div>
+        </div>
+
+        <div class="inspector-tabs-bar">
+          <div class="inspector-tabs" role="tablist" aria-label="Inspector Views">
+            <button type="button" class="inspector-tab is-active" id="tab-segments" role="tab" aria-selected="true" aria-controls="panel-segments">
+              <span id="inspector-title">Segment Inspector (0 Spans)</span>
+            </button>
+            <button type="button" class="inspector-tab" id="tab-subtitles" role="tab" aria-selected="false" aria-controls="panel-subtitles">
+              <span id="subtitle-tab-title">Subtitle Editor (0 Cues)</span>
+            </button>
+          </div>
+          <span class="inspector-hint" id="inspector-hint">Exact Timecode (In - Out), Peak dB &amp; Clickable Keep / Cut</span>
+        </div>
+
+        <div id="panel-segments" class="inspector-panel" role="tabpanel" aria-labelledby="tab-segments">
+          <div class="chips-wrap" id="chips-wrap" aria-label="Clickable Keep and Cut Segment Cards"></div>
+          <div id="segmentNote" class="segment-note" aria-live="polite"></div>
+        </div>
+
+        <div id="panel-subtitles" class="inspector-panel hidden" role="tabpanel" aria-labelledby="tab-subtitles">
+          <div class="sub-editor-toolbar">
+            <span id="subEditorHint" class="section-caption">Edit any line below, click a timestamp to seek, or add a cue at the yellow playhead.</span>
+            <div class="sub-editor-actions">
+              <button type="button" class="toon-btn toon-btn--sm toon-btn--yellow" id="btn-add-cue">+ Add Cue at Playhead</button>
+              <button type="button" class="toon-btn toon-btn--sm toon-btn--mint" id="btn-save-cues">Save Captions</button>
+            </div>
+          </div>
+          <div id="subEditorList" class="sub-editor-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toon-tooltip" class="toon-tooltip" role="tooltip" aria-hidden="true"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
