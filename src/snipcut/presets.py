@@ -78,6 +78,32 @@ PRESETS: dict[str, Preset] = {
         voice_polish=False,
         cut_mode="remove",
     ),
+    "gaming": Preset(
+        id="gaming",
+        label="Gaming Highlights",
+        summary="-26 dB | 0.28s | Punchy",
+        noise_db=-26.0,
+        min_silence=0.28,
+        pad_sec=0.06,
+        min_speech=0.12,
+        loudness_norm=True,
+        aspect_ratio="original",
+        voice_polish=False,
+        cut_mode="remove",
+    ),
+    "asmr": Preset(
+        id="asmr",
+        label="ASMR / Ambient",
+        summary="-42 dB | 0.90s | Gentle",
+        noise_db=-42.0,
+        min_silence=0.90,
+        pad_sec=0.25,
+        min_speech=0.20,
+        loudness_norm=False,
+        aspect_ratio="original",
+        voice_polish=False,
+        cut_mode="remove",
+    ),
 }
 
 

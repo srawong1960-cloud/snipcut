@@ -29,6 +29,8 @@ from .exporters import (
     export_edl,
     export_fcpxml,
     export_manifest,
+    export_mlt,
+    export_otio,
     render_cut,
 )
 from .media import (
@@ -81,6 +83,8 @@ ALLOWED_EXPORT_FORMATS = {
     "wav",
     "fcpxml",
     "edl",
+    "mlt",
+    "otio",
     "srt",
     "chapters",
     "manifest",
@@ -1106,6 +1110,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                     elif fmt == "edl":
                         export_edl(job.media_path, out_path, media, analysis.keep_segments)
                         _on_progress(1.0)
+                    elif fmt == "mlt":
+                        export_mlt(job.media_path, out_path, media, analysis.keep_segments)
+                        _on_progress(1.0)
+                    elif fmt == "otio":
+                        export_otio(job.media_path, out_path, media, analysis.keep_segments)
+                        _on_progress(1.0)
                     elif fmt == "srt":
                         out_path.write_text(format_srt(retimed), encoding="utf-8")
                         _on_progress(1.0)
@@ -1156,10 +1166,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                         )
                         fcpxml_out = bundle_dir / f"{stem}_timeline.fcpxml"
                         edl_out = bundle_dir / f"{stem}_timeline.edl"
+                        mlt_out = bundle_dir / f"{stem}_timeline.mlt"
+                        otio_out = bundle_dir / f"{stem}_timeline.otio"
                         chapters_out = bundle_dir / f"{stem}_chapters.txt"
                         manifest_out = bundle_dir / f"{stem}_manifest.json"
                         export_fcpxml(job.media_path, fcpxml_out, media, analysis.keep_segments)
                         export_edl(job.media_path, edl_out, media, analysis.keep_segments)
+                        export_mlt(job.media_path, mlt_out, media, analysis.keep_segments)
+                        export_otio(job.media_path, otio_out, media, analysis.keep_segments)
                         export_chapters(
                             chapters_out,
                             media,
@@ -1177,7 +1191,15 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                             loudness_norm=loudnorm,
                             aspect_ratio=aspect,
                         )
-                        bundle_files = [media_out, fcpxml_out, edl_out, chapters_out, manifest_out]
+                        bundle_files = [
+                            media_out,
+                            fcpxml_out,
+                            edl_out,
+                            mlt_out,
+                            otio_out,
+                            chapters_out,
+                            manifest_out,
+                        ]
                         if retimed:
                             srt_out = bundle_dir / f"{stem}_retimed.srt"
                             srt_out.write_text(format_srt(retimed), encoding="utf-8")

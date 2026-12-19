@@ -637,3 +637,156 @@ def export_manifest(
     }
     dst.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return dst
+
+
+def _format_mlt_clock(seconds: float) -> str:
+    """Format seconds into MLT clock time HH:MM:SS.mmm."""
+    total_ms = max(0, int(round(seconds * 1000.0)))
+    hours, rem = divmod(total_ms, 3_600_000)
+    mins, rem = divmod(rem, 60_000)
+    secs, ms = divmod(rem, 1000)
+    return f"{hours:02d}:{mins:02d}:{secs:02d}.{ms:03d}"
+
+
+def export_mlt(
+    input_path: Path,
+    output_path: Path,
+    media: MediaInfo,
+    keep_segments: list[Segment],
+) -> Path:
+    """Export kept segments as MLT XML (.mlt) for Kdenlive and Shotcut."""
+    keep_segments = merge_keep_segments(keep_segments)
+    if not keep_segments:
+        raise ValueError("Cannot export empty keep_segments.")
+
+    src = Path(input_path).resolve()
+    dst = Path(output_path).resolve()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fps = float(media.fps or 30.0)
+    fps_num, fps_den = _fps_fraction(fps)
+    width = max(1, int(media.width or 1920))
+    height = max(1, int(media.height or 1080))
+    total_dur = max(0.0, float(media.duration or sum(s.duration for s in keep_segments)))
+
+    mlt = ET.Element("mlt", {"LC_NUMERIC": "C", "version": "7.0.0", "title": f"{Path(media.filename).stem}_snipcut"})
+    ET.SubElement(
+        mlt,
+        "profile",
+        {
+            "frame_rate_num": str(fps_num),
+            "frame_rate_den": str(fps_den),
+            "width": str(width),
+            "height": str(height),
+            "progressive": "1",
+            "sample_aspect_num": "1",
+            "sample_aspect_den": "1",
+            "display_aspect_num": str(width),
+            "display_aspect_den": str(height),
+        },
+    )
+    producer = ET.SubElement(
+        mlt,
+        "producer",
+        {
+            "id": "producer0",
+            "in": _format_mlt_clock(0.0),
+            "out": _format_mlt_clock(total_dur),
+        },
+    )
+    res_prop = ET.SubElement(producer, "property", {"name": "resource"})
+    res_prop.text = str(src)
+    len_prop = ET.SubElement(producer, "property", {"name": "length"})
+    len_prop.text = _format_mlt_clock(total_dur)
+
+    playlist = ET.SubElement(mlt, "playlist", {"id": "playlist0"})
+    for seg in keep_segments:
+        if seg.duration <= 0.0:
+            continue
+        ET.SubElement(
+            playlist,
+            "entry",
+            {
+                "producer": "producer0",
+                "in": _format_mlt_clock(seg.start),
+                "out": _format_mlt_clock(seg.end),
+            },
+        )
+
+    tractor = ET.SubElement(mlt, "tractor", {"id": "tractor0"})
+    ET.SubElement(tractor, "track", {"producer": "playlist0"})
+
+    ET.indent(mlt, space="  ")
+    tree = ET.ElementTree(mlt)
+    tree.write(dst, encoding="utf-8", xml_declaration=True)
+    return dst
+
+
+def export_otio(
+    input_path: Path,
+    output_path: Path,
+    media: MediaInfo,
+    keep_segments: list[Segment],
+) -> Path:
+    """Export kept segments as OpenTimelineIO (.otio) JSON timeline."""
+    keep_segments = merge_keep_segments(keep_segments)
+    if not keep_segments:
+        raise ValueError("Cannot export empty keep_segments.")
+
+    src = Path(input_path).resolve()
+    dst = Path(output_path).resolve()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    rate = float(media.fps or 30.0)
+    total_dur = max(0.0, float(media.duration or sum(s.duration for s in keep_segments)))
+    track_kind = "Video" if media.has_video else "Audio"
+
+    def _rt(seconds: float) -> dict:
+        return {
+            "OTIO_SCHEMA": "RationalTime.1",
+            "rate": round(rate, 4),
+            "value": int(round(max(0.0, seconds) * rate)),
+        }
+
+    children = []
+    for idx, seg in enumerate(keep_segments, start=1):
+        if seg.duration <= 0.0:
+            continue
+        children.append(
+            {
+                "OTIO_SCHEMA": "Clip.2",
+                "name": f"{Path(media.filename).stem}_clip_{idx:03d}",
+                "media_reference": {
+                    "OTIO_SCHEMA": "ExternalReference.1",
+                    "target_url": src.as_uri(),
+                    "available_range": {
+                        "OTIO_SCHEMA": "TimeRange.1",
+                        "start_time": _rt(0.0),
+                        "duration": _rt(total_dur),
+                    },
+                },
+                "source_range": {
+                    "OTIO_SCHEMA": "TimeRange.1",
+                    "start_time": _rt(seg.start),
+                    "duration": _rt(seg.duration),
+                },
+            }
+        )
+
+    payload = {
+        "OTIO_SCHEMA": "Timeline.1",
+        "name": f"{Path(media.filename).stem}_snipcut",
+        "global_start_time": _rt(0.0),
+        "tracks": {
+            "OTIO_SCHEMA": "Stack.1",
+            "name": "tracks",
+            "children": [
+                {
+                    "OTIO_SCHEMA": "Track.1",
+                    "name": f"{track_kind} 1",
+                    "kind": track_kind,
+                    "children": children,
+                }
+            ],
+        },
+    }
+    dst.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return dst

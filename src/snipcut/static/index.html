@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>snipcut v0.4 - Local-First Creator NLE &amp; Caption Studio</title>
+  <title>snipcut v0.5 - Local-First Creator NLE &amp; Caption Studio</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -26,6 +26,10 @@
           </svg>
           <span id="sfx-toggle-label">SFX: On</span>
           <span class="status-pip" aria-hidden="true"></span>
+        </button>
+        <span class="utility-divider" aria-hidden="true"></span>
+        <button type="button" class="toon-btn lang-toggle-btn" id="btn-lang-toggle" aria-pressed="false" aria-label="Switch Language (English / Thai)" title="Switch Language (EN / TH)">
+          <span id="lang-toggle-label">EN / TH</span>
         </button>
         <span class="utility-divider" aria-hidden="true"></span>
         <button type="button" class="toon-btn theme-toggle-btn" id="btn-theme-toggle" aria-pressed="false" aria-label="Toggle Dark / Light Mode" title="Toggle Dark / Light Mode">
@@ -62,8 +66,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">snipcut v0.4</h1>
-          <p class="brand-sub">100% Local-First NLE, Smart Cutter &amp; Caption Studio</p>
+          <h1 class="brand-title">snipcut v0.5</h1>
+          <p class="brand-sub" data-i18n="brand_sub">100% Local-First NLE, Smart Cutter &amp; Caption Studio</p>
         </div>
       </div>
       <div class="header-badges">
@@ -93,7 +97,7 @@
         </div>
 
         <span class="tag-pill mint">Zero Subscriptions / Zero Cloud Uploads / Zero Watermarks</span>
-        <h2>Drop one or more videos or audio recordings</h2>
+        <h2 data-i18n="drop_title">Drop one or more videos or audio recordings</h2>
         <p class="drop-sub">
           Replace paid silence-cutters and caption tools locally: magnetic NLE timeline with Razor split &amp; zoom,
           live styled subtitle editor, Studio Voice Polish, -14 LUFS loudness lock, all aspect ratios, and 1-click Creator Pack export.
@@ -106,13 +110,13 @@
                 <path d="M12 16V4m0 0-4 4m4-4 4 4"></path>
                 <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
               </svg>
-              <span>Choose Local File(s)</span>
+              <span data-i18n="btn_choose_files">Choose Local File(s)</span>
             </button>
             <button id="tryDemoBtn" type="button" class="toon-btn toon-btn--sky">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="6 4 20 12 6 20 6 4"></polygon>
               </svg>
-              <span>Try Instant Demo Clip</span>
+              <span data-i18n="btn_try_demo">Try Instant Demo Clip</span>
             </button>
           </div>
           <div class="format-chips" aria-label="Supported formats">
@@ -165,7 +169,7 @@
       <!-- Panel 1: Preview Stage, Formats & Export Subprocess -->
       <section class="panel-card" aria-labelledby="preview-heading">
         <div class="section-head">
-          <h2 id="preview-heading" class="section-title">1. Preview &amp; Export Desk</h2>
+          <h2 id="preview-heading" class="section-title" data-i18n="panel_preview">1. Preview &amp; Export Desk</h2>
           <span class="section-caption">Local FFmpeg Pipeline</span>
         </div>
 
@@ -202,6 +206,8 @@
               <option value="wav">WAV Uncompressed Audio</option>
               <option value="fcpxml">FCPXML v1.9 (Resolve / FCP / CapCut)</option>
               <option value="edl">EDL CMX 3600 (Premiere / Resolve)</option>
+              <option value="mlt">Kdenlive / Shotcut (.mlt)</option>
+              <option value="otio">OpenTimelineIO (.otio)</option>
               <option value="srt">Retimed Subtitles (.srt)</option>
               <option value="chapters">YouTube Chapters (.txt)</option>
               <option value="manifest">Project Manifest (.json)</option>
@@ -262,6 +268,8 @@
               <button type="button" class="style-pill is-active" data-cap-style="classic" aria-pressed="true">Classic</button>
               <button type="button" class="style-pill" data-cap-style="pop" aria-pressed="false">Viral Pop</button>
               <button type="button" class="style-pill" data-cap-style="box" aria-pressed="false">Cinema Box</button>
+              <button type="button" class="style-pill" data-cap-style="karaoke" aria-pressed="false">Karaoke</button>
+              <button type="button" class="style-pill" data-cap-style="lower_third" aria-pressed="false">Lower Third</button>
             </div>
           </div>
         </div>
@@ -313,7 +321,7 @@
       <!-- Panel 2: Presets, Segmented Switch, Toggles & Sliders -->
       <section class="panel-card" aria-labelledby="controls-heading">
         <div class="section-head">
-          <h2 id="controls-heading" class="section-title">2. Creator Presets &amp; Polish</h2>
+          <h2 id="controls-heading" class="section-title" data-i18n="panel_presets">2. Creator Presets &amp; Polish</h2>
           <span id="activePresetLabel" class="tag-pill">Custom</span>
         </div>
 
@@ -418,7 +426,7 @@
       <!-- Panel 3: Full-Span Professional NLE Sound Timeline & Segment Inspector -->
       <section class="panel-card full-span" aria-labelledby="timeline-heading">
         <div class="section-head">
-          <h2 id="timeline-heading" class="section-title">3. NLE Sound Timeline &amp; Studio Inspector</h2>
+          <h2 id="timeline-heading" class="section-title" data-i18n="panel_timeline">3. NLE Sound Timeline &amp; Studio Inspector</h2>
           <span class="shortcut-hint">
             <kbd>Space</kbd> Play
             <kbd>C</kbd> Split
@@ -500,8 +508,8 @@
               </svg>
               <span>Redo</span>
             </button>
-            <button type="button" class="toon-btn toon-btn--mint toon-btn--sm" id="btn-keep-all">Keep All</button>
-            <button type="button" class="toon-btn toon-btn--sm" id="btn-reset-segs">Reset to Auto</button>
+            <button type="button" class="toon-btn toon-btn--mint toon-btn--sm" id="btn-keep-all" data-i18n="btn_keep_all">Keep All</button>
+            <button type="button" class="toon-btn toon-btn--sm" id="btn-reset-segs" data-i18n="btn_reset_auto">Reset to Auto</button>
             <button type="button" class="toon-btn toon-btn--sm snap-toggle-btn" id="btn-snap-toggle" aria-pressed="true" data-tip="Magnetic Aim-Assist: snaps the yellow playhead to clip cut edges while dragging (hold Shift to temporarily bypass).">
               <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 15v-5a6 6 0 0 1 12 0v5"></path>

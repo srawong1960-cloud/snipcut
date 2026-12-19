@@ -2,6 +2,14 @@
 
 All notable changes to `snipcut` are documented in this file.
 
+## [0.5.0] - 2026-12-19
+
+### Added
+- **6 Creator Presets (closes #1)**: Added `Gaming Highlights` (`-26 dB`, `0.28s`, punchy cuts) and `ASMR / Ambient` (`-42 dB`, `0.90s`, gentle fades) presets across Web Studio and CLI (`--preset gaming`, `--preset asmr`).
+- **5 Pro Caption Styles (closes #2)**: Added `Karaoke` (bold gold high-contrast style) and `Lower Third` (broadcast corner card) live preview overlays and FFmpeg ASS burn-in styles.
+- **Kdenlive (`.mlt`) & OpenTimelineIO (`.otio`) Exporters (closes #3)**: Added stdlib-only `export_mlt()` and `export_otio()` exporters in CLI (`snipcut timeline --format mlt|otio`), Web Studio, and inside the 1-click Creator Pack (`.zip`).
+- **Offline `EN / TH` UI Localization & Polish (closes #4)**: Added a 100% offline English/Thai language switcher (`localStorage` persisted) in the utility dock, fixed Light Mode `.file-meta-bar` / `.file-name` contrast, and tightened mobile `375x812` utility dock wrapping.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

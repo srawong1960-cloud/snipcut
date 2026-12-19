@@ -12,7 +12,7 @@ Drop a talking-head video, podcast, or screen recording into the tactile cartoon
 
 ## Features
 
-- **Creator Presets (1-Click)**: Built-in profiles (`YouTube Tight`, `Podcast Natural`, `Shorts 9:16`, `Lecture Clean`) available in both the Web Studio and CLI (`--preset`).
+- **Creator Presets (1-Click)**: 6 built-in profiles (`YouTube Tight`, `Podcast Natural`, `Shorts 9:16`, `Lecture Clean`, `Gaming Highlights`, `ASMR / Ambient`) available in both the Web Studio and CLI (`--preset`).
 - **Smart Silence Removal + Manual Override**: Detects dead air with FFmpeg `silencedetect`, displays keep/cut spans on a tactile waveform timeline, and lets you click any individual clip chip to rescue or snip it before rendering.
 - **Auto-Skip Silence Preview & Keyboard Shortcuts**: Audition your tightened cut live before exporting (`Space` play/pause, `Left`/`Right` seek +/-2s, `S` toggle auto-skip).
 - **Real-Time Render Progress**: Streams live FFmpeg `-progress` completion (`0% - 100%`) while rendering `MP4`, `MP3`, or `WAV`.
@@ -26,8 +26,8 @@ Drop a talking-head video, podcast, or screen recording into the tactile cartoon
   - **Subtitles & Multi-Track**: Attach `.srt`/`.vtt` or use optional local `whisper-cli` / FFmpeg `whisper` filter (`--auto-subtitle`), plus per-track or mixed multi-track audio selection (`--audio-track`).
 - **Creator Outputs (`MP4`, `MP3`, `WAV`, `FCPXML`, `EDL`, `SRT`, `Chapters`, `Manifest`)**: Export jump cuts straight to DaVinci Resolve / Premiere Pro or copy-ready YouTube Chapters (`00:00 ...`) and JSON manifests.
 - **Interactive NLE Timeline**: Magnetic Playhead Aim-Assist (`M` / `Shift`), **Razor Split at Playhead (`C`)**, **Timeline Zoom (`1x`–`6x`)**, **Live 16-bar Audio VU Meter**, Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), and individual clip Keep/Cut toggles.
-- **Interactive Subtitle Studio & Styled Burn-In**: Edit caption text inline, click timestamps to seek, add cues at playhead, preview captions live on the video player in **3 Pro Styles** (`Classic`, `Viral Pop`, `Cinema Box`), and burn them cleanly into MP4 exports.
-- **Instant Local Demo, Web Batch Queue & Project Save/Load**: Launch a 1-click FFmpeg-synthesized local demo clip with sample captions, queue multiple clips in the Web Studio, save/restore `.snipcut.json` projects, or export a 1-click **Creator Pack (`.zip`)** containing MP4 + FCPXML + EDL + Retimed SRT + YouTube Chapters + Manifest.
+- **Interactive Subtitle Studio & Styled Burn-In**: Edit caption text inline, click timestamps to seek, add cues at playhead, preview captions live on the video player in **5 Pro Styles** (`Classic`, `Viral Pop`, `Cinema Box`, `Karaoke`, `Lower Third`), and burn them cleanly into MP4 exports.
+- **Instant Local Demo, Web Batch Queue & Project Save/Load**: Launch a 1-click FFmpeg-synthesized local demo clip with sample captions, queue multiple clips in the Web Studio, save/restore `.snipcut.json` projects, switch UI language offline (`EN / TH`), or export a 1-click **Creator Pack (`.zip`)** containing MP4 + FCPXML + EDL + Kdenlive MLT + OpenTimelineIO + Retimed SRT + YouTube Chapters + Manifest.
 - **Zero Python Dependencies & 100% Offline Eye-Comfy UI**: Pure Python 3.10+ standard library + your system `ffmpeg`/`ffprobe`, Warm Oatmeal Light / Slate Dark theme, Web Audio API mechanical switch SFX, and zero cloud calls or watermarks.
 
 ## Presets
@@ -38,6 +38,8 @@ Drop a talking-head video, podcast, or screen recording into the tactile cartoon
 | `podcast` | Podcast Natural | -34.0 dB | 0.65 s | 0.18 s | Yes | `original` |
 | `shorts` | Shorts 9:16 | -28.0 dB | 0.30 s | 0.08 s | Yes | `9:16-blur` |
 | `lecture` | Lecture Clean | -32.0 dB | 0.55 s | 0.14 s | No | `original` |
+| `gaming` | Gaming Highlights | -26.0 dB | 0.28 s | 0.06 s | Yes | `original` |
+| `asmr` | ASMR / Ambient | -42.0 dB | 0.90 s | 0.25 s | No | `original` |
 
 ## Requirements
 
@@ -84,11 +86,13 @@ Batch-process a folder of raw clips:
 snipcut batch ./raw_clips -o ./cleaned --preset podcast --format mp4
 ```
 
-Export a DaVinci Resolve / Final Cut Pro XML or Premiere EDL timeline:
+Export a DaVinci Resolve / Final Cut Pro XML, Premiere EDL, Kdenlive MLT, or OpenTimelineIO timeline:
 
 ```bash
 snipcut timeline talk.mp4 -o talk_cuts.fcpxml --format fcpxml
 snipcut timeline talk.mp4 -o talk_cuts.edl --format edl
+snipcut timeline talk.mp4 -o talk_cuts.mlt --format mlt
+snipcut timeline talk.mp4 -o talk_cuts.otio --format otio
 ```
 
 ## Web Studio Keyboard Shortcuts

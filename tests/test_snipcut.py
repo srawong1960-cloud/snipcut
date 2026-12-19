@@ -665,6 +665,8 @@ class TestV3FeaturesAndHygiene(unittest.TestCase):
             self.assertTrue(any(n.endswith(".mp4") for n in names), names)
             self.assertTrue(any(n.endswith(".fcpxml") for n in names), names)
             self.assertTrue(any(n.endswith(".edl") for n in names), names)
+            self.assertTrue(any(n.endswith(".mlt") for n in names), names)
+            self.assertTrue(any(n.endswith(".otio") for n in names), names)
             self.assertTrue(any(n.endswith("_chapters.txt") for n in names), names)
             self.assertTrue(any(n.endswith("_manifest.json") for n in names), names)
             self.assertTrue(any(n.endswith("_retimed.srt") for n in names), names)
@@ -672,6 +674,35 @@ class TestV3FeaturesAndHygiene(unittest.TestCase):
         finally:
             srv.shutdown()
             srv.server_close()
+
+    def test_v050_presets_caption_styles_mlt_and_otio_exporters(self) -> None:
+        from xml.etree import ElementTree as ET
+        from snipcut.exporters import export_mlt, export_otio
+        from snipcut.presets import get_preset, list_presets
+        from snipcut.subtitles import CAPTION_STYLES
+
+        preset_ids = {p["id"] for p in list_presets()}
+        self.assertIn("gaming", preset_ids)
+        self.assertIn("asmr", preset_ids)
+        self.assertEqual(get_preset("gaming").noise_db, -26.0)
+        self.assertEqual(get_preset("asmr").noise_db, -42.0)
+
+        self.assertIn("karaoke", CAPTION_STYLES)
+        self.assertIn("lower_third", CAPTION_STYLES)
+
+        info, analysis, _ = analyze_media(self.clip, noise_db=-30.0, min_silence=0.45, pad_sec=0.12)
+        mlt_path = export_mlt(self.clip, self.work / "out.mlt", info, analysis.keep_segments)
+        mlt_root = ET.fromstring(mlt_path.read_text(encoding="utf-8"))
+        self.assertEqual(mlt_root.tag, "mlt")
+        entries = mlt_root.findall(".//playlist/entry")
+        self.assertEqual(len(entries), len(analysis.keep_segments))
+
+        otio_path = export_otio(self.clip, self.work / "out.otio", info, analysis.keep_segments)
+        otio_data = json.loads(otio_path.read_text(encoding="utf-8"))
+        self.assertEqual(otio_data["OTIO_SCHEMA"], "Timeline.1")
+        clips = otio_data["tracks"]["children"][0]["children"]
+        self.assertEqual(len(clips), len(analysis.keep_segments))
+        self.assertEqual(clips[0]["OTIO_SCHEMA"], "Clip.2")
 
     def test_static_ui_theme_tokens_and_hygiene(self) -> None:
         static_dir = SRC_ROOT / "snipcut" / "static"

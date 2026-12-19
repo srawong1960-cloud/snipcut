@@ -54,6 +54,32 @@
       voice_polish: false,
       cut_mode: "remove",
     },
+    {
+      id: "gaming",
+      label: "Gaming Highlights",
+      summary: "-26 dB | 0.28s | Punchy",
+      noise_db: -26.0,
+      min_silence: 0.28,
+      pad_sec: 0.06,
+      min_speech: 0.12,
+      loudness_norm: true,
+      aspect_ratio: "original",
+      voice_polish: false,
+      cut_mode: "remove",
+    },
+    {
+      id: "asmr",
+      label: "ASMR / Ambient",
+      summary: "-42 dB | 0.90s | Gentle",
+      noise_db: -42.0,
+      min_silence: 0.9,
+      pad_sec: 0.25,
+      min_speech: 0.2,
+      loudness_norm: false,
+      aspect_ratio: "original",
+      voice_polish: false,
+      cut_mode: "remove",
+    },
   ];
 
   const state = {
@@ -89,6 +115,8 @@
   const el = {
     btnSfxToggle: document.getElementById("btn-sfx-toggle"),
     sfxToggleLabel: document.getElementById("sfx-toggle-label"),
+    btnLangToggle: document.getElementById("btn-lang-toggle"),
+    langToggleLabel: document.getElementById("lang-toggle-label"),
     btnThemeToggle: document.getElementById("btn-theme-toggle"),
     themeToggleLabel: document.getElementById("theme-toggle-label"),
     ffmpegBadge: document.getElementById("ffmpegBadge"),
@@ -270,6 +298,8 @@
     preset_pod: { fStart: 242, fEnd: 78, dur: 0.034, bodyGain: 0.2, clickFreq: 1090, clickQ: 1.8, clickGain: 0.14, harmonic: 365 },
     preset_shorts: { fStart: 325, fEnd: 108, dur: 0.03, bodyGain: 0.19, clickFreq: 1480, clickQ: 1.9, clickGain: 0.14, harmonic: 485 },
     preset_lec: { fStart: 292, fEnd: 94, dur: 0.032, bodyGain: 0.19, clickFreq: 1320, clickQ: 1.8, clickGain: 0.14, harmonic: 438 },
+    preset_gaming: { fStart: 350, fEnd: 118, dur: 0.028, bodyGain: 0.21, clickFreq: 1560, clickQ: 2.0, clickGain: 0.15, harmonic: 525 },
+    preset_asmr: { fStart: 210, fEnd: 74, dur: 0.038, bodyGain: 0.14, clickFreq: 960, clickQ: 1.4, clickGain: 0.09, harmonic: 315 },
     rocker_on: { fStart: 250, fEnd: 345, dur: 0.034, bodyGain: 0.17, clickFreq: 1420, clickQ: 1.9, clickGain: 0.13, harmonic: 0 },
     rocker_off: { fStart: 330, fEnd: 225, dur: 0.034, bodyGain: 0.17, clickFreq: 1080, clickQ: 1.7, clickGain: 0.13, harmonic: 0 },
     chip_keep: { fStart: 340, fEnd: 125, dur: 0.032, bodyGain: 0.19, clickFreq: 1450, clickQ: 1.7, clickGain: 0.14, harmonic: 515 },
@@ -626,6 +656,69 @@
       applyTheme("light");
     }
   })();
+
+  // =========================================================================
+  // 2b. Offline EN / TH Localization Dictionary (Zero External CDNs)
+  // =========================================================================
+  const I18N = {
+    en: {
+      brand_sub: "100% Local-First NLE, Smart Cutter & Caption Studio",
+      drop_title: "Drop one or more videos or audio recordings",
+      btn_choose_files: "Choose Local File(s)",
+      btn_try_demo: "Try Instant Demo Clip",
+      panel_preview: "1. Preview & Export Desk",
+      panel_presets: "2. Creator Presets & Polish",
+      panel_timeline: "3. NLE Sound Timeline & Studio Inspector",
+      btn_keep_all: "Keep All",
+      btn_reset_auto: "Reset to Auto",
+    },
+    th: {
+      brand_sub: "สตูดิโอตัดต่อ ตัดเสียงเงียบ และซับไตเติลบนเครื่อง 100%",
+      drop_title: "ลากวางไฟล์วิดีโอหรือเสียงหนึ่งไฟล์ขึ้นไป",
+      btn_choose_files: "เลือกไฟล์ในเครื่อง",
+      btn_try_demo: "ลองคลิปตัวอย่างทันที",
+      panel_preview: "1. จอพรีวิวและส่งออกไฟล์",
+      panel_presets: "2. พรีเซ็ตและปรับแต่งเสียง",
+      panel_timeline: "3. ไทม์ไลน์เสียงและตัวจัดการคลิป",
+      btn_keep_all: "เก็บทั้งหมด",
+      btn_reset_auto: "รีเซ็ตอัตโนมัติ",
+    },
+  };
+  let uiLang = "en";
+
+  function applyLang(lang) {
+    uiLang = lang === "th" ? "th" : "en";
+    const dict = I18N[uiLang] || I18N.en;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.getAttribute("data-i18n");
+      if (key && dict[key]) node.textContent = dict[key];
+    });
+    document.documentElement.setAttribute("lang", uiLang);
+    if (el.btnLangToggle) el.btnLangToggle.setAttribute("aria-pressed", String(uiLang === "th"));
+    if (el.langToggleLabel) el.langToggleLabel.textContent = uiLang === "th" ? "TH / EN" : "EN / TH";
+  }
+
+  (function initLang() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem("snipcut_ui_lang");
+    } catch (_err) {
+      saved = null;
+    }
+    applyLang(saved === "th" ? "th" : "en");
+  })();
+
+  if (el.btnLangToggle) {
+    el.btnLangToggle.addEventListener("click", () => {
+      const next = uiLang === "th" ? "en" : "th";
+      applyLang(next);
+      try {
+        localStorage.setItem("snipcut_ui_lang", next);
+      } catch (_err) {
+        // Ignore storage errors
+      }
+    });
+  }
 
   el.btnThemeToggle.addEventListener("click", () => {
     const nextMode = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -1310,10 +1403,11 @@
   }
 
   function setCaptionStyle(styleKey) {
-    const valid = ["classic", "pop", "box"].includes(styleKey) ? styleKey : "classic";
+    const allowed = ["classic", "pop", "box", "karaoke", "lower_third"];
+    const valid = allowed.includes(styleKey) ? styleKey : "classic";
     state.captionStyle = valid;
     if (el.liveCaptionOverlay) {
-      el.liveCaptionOverlay.classList.remove("style-classic", "style-pop", "style-box");
+      allowed.forEach((k) => el.liveCaptionOverlay.classList.remove(`style-${k}`));
       el.liveCaptionOverlay.classList.add(`style-${valid}`);
     }
     if (el.captionStyleRow) {

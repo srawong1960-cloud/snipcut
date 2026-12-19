@@ -17,6 +17,8 @@ from .exporters import (
     export_edl,
     export_fcpxml,
     export_manifest,
+    export_mlt,
+    export_otio,
     render_cut,
 )
 from .media import analyze_media, check_ffmpeg, timeline_segments
@@ -232,7 +234,14 @@ def _cmd_timeline(args: argparse.Namespace) -> int:
     fmt = args.format
     if not fmt:
         ext = output_path.suffix.lower().lstrip(".")
-        ext_map = {"fcpxml": "fcpxml", "edl": "edl", "txt": "chapters", "json": "manifest"}
+        ext_map = {
+            "fcpxml": "fcpxml",
+            "edl": "edl",
+            "mlt": "mlt",
+            "otio": "otio",
+            "txt": "chapters",
+            "json": "manifest",
+        }
         fmt = ext_map.get(ext, "fcpxml")
     params = _resolve_params(args)
 
@@ -249,6 +258,10 @@ def _cmd_timeline(args: argparse.Namespace) -> int:
         out = export_fcpxml(input_path, output_path, info, analysis.keep_segments)
     elif fmt == "edl":
         out = export_edl(input_path, output_path, info, analysis.keep_segments)
+    elif fmt == "mlt":
+        out = export_mlt(input_path, output_path, info, analysis.keep_segments)
+    elif fmt == "otio":
+        out = export_otio(input_path, output_path, info, analysis.keep_segments)
     elif fmt == "chapters":
         out = export_chapters(
             output_path,
@@ -327,6 +340,10 @@ def _cmd_batch(args: argparse.Namespace) -> int:
             export_fcpxml(src, out_path, info, analysis.keep_segments)
         elif fmt == "edl":
             export_edl(src, out_path, info, analysis.keep_segments)
+        elif fmt == "mlt":
+            export_mlt(src, out_path, info, analysis.keep_segments)
+        elif fmt == "otio":
+            export_otio(src, out_path, info, analysis.keep_segments)
         elif fmt == "chapters":
             export_chapters(
                 out_path,
@@ -434,10 +451,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_cut.add_argument("--auto-subtitle", action="store_true", help="Generate subtitles via local whisper-cli or FFmpeg whisper filter.")
     p_cut.set_defaults(func=_cmd_cut)
 
-    p_tl = sub.add_parser("timeline", help="Export cut timeline as FCPXML, EDL, Chapters, or Manifest.")
+    p_tl = sub.add_parser("timeline", help="Export cut timeline as FCPXML, EDL, MLT, OTIO, Chapters, or Manifest.")
     p_tl.add_argument("input", help="Input media file path.")
-    p_tl.add_argument("-o", "--output", required=True, help="Output timeline path (.fcpxml, .edl, .txt, .json).")
-    p_tl.add_argument("--format", choices=["fcpxml", "edl", "chapters", "manifest"], help="Override output timeline format.")
+    p_tl.add_argument("-o", "--output", required=True, help="Output timeline path (.fcpxml, .edl, .mlt, .otio, .txt, .json).")
+    p_tl.add_argument("--format", choices=["fcpxml", "edl", "mlt", "otio", "chapters", "manifest"], help="Override output timeline format.")
     _add_silence_args(p_tl)
     p_tl.add_argument(
         "--cut-mode",
@@ -452,7 +469,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bat.add_argument("-o", "--output", required=True, help="Output directory path.")
     p_bat.add_argument(
         "--format",
-        choices=["mp4", "mp3", "wav", "fcpxml", "edl", "chapters", "manifest"],
+        choices=["mp4", "mp3", "wav", "fcpxml", "edl", "mlt", "otio", "chapters", "manifest"],
         default="mp4",
         help="Output format for all processed clips (default: mp4).",
     )

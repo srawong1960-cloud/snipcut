@@ -25,6 +25,15 @@ CAPTION_STYLES: dict[str, str] = {
         "BorderStyle=3,BackColour=&H9618181B,OutlineColour=&H9618181B,"
         "Outline=6,Shadow=0,MarginV=28"
     ),
+    "karaoke": (
+        "FontSize=25,Bold=1,PrimaryColour=&H0000D7FF,"
+        "OutlineColour=&H00121216,Outline=3,Shadow=2,MarginV=36"
+    ),
+    "lower_third": (
+        "FontSize=18,Bold=1,PrimaryColour=&H00F8FAFC,"
+        "BorderStyle=3,BackColour=&HC8121722,OutlineColour=&HC8121722,"
+        "Outline=8,Shadow=0,Alignment=1,MarginL=28,MarginV=24"
+    ),
 }
 VALID_CAPTION_STYLES = set(CAPTION_STYLES.keys())
 
