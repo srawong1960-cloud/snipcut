@@ -1,14 +1,27 @@
 # snipcut
 
+[![PyPI](https://img.shields.io/pypi/v/snipcut.svg)](https://pypi.org/project/snipcut/)
 [![CI](https://github.com/srawong1960-cloud/snipcut/actions/workflows/ci.yml/badge.svg)](https://github.com/srawong1960-cloud/snipcut/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-58B395.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-5B9EC9.svg)](pyproject.toml)
 
 100% local-first Video and Audio Smart Cutter, Loudness Normalizer, Subtitle Retimer/Burn-In, and NLE Timeline Studio powered by FFmpeg and zero Python runtime dependencies.
 
-![snipcut v0.4 Local Studio](docs/assets/studio-preview.png)
+![snipcut v0.5 Local Studio](docs/assets/studio-preview.png)
 
 Drop a talking-head video, podcast, or screen recording into the tactile cartoon Web Studio (or run the CLI) to automatically detect and cut dead air, preview the tightened edit with auto-skip, flip individual keep/cut clips manually, normalize audio to -14 LUFS, reframe to 9:16 or 1:1, burn in subtitles, or export non-destructive FCPXML/EDL timelines for DaVinci Resolve, Premiere Pro, Final Cut Pro, and CapCut.
+
+## Why snipcut?
+
+| Capability | snipcut (MIT, Local-First) | Typical Paid Subscription Apps |
+| --- | --- | --- |
+| Pricing & Watermarks | Free, MIT-licensed, zero watermarks | Monthly/annual subscription or watermarked exports |
+| Privacy & Uploads | 100% local (`127.0.0.1` loopback), zero cloud calls | Cloud upload or account telemetry required |
+| Silence Removal & 4x Speed-Up | Built-in with magnetic snap, Razor split (`C`), zoom | Often gated behind paid tiers |
+| Styled Captions & Retiming | Live editor, 5 burn-in styles, optional local Whisper | Per-minute caption credits |
+| Audio Polish & Loudness | Pure FFmpeg Voice Polish + `-14 LUFS` lock | Separate add-on or subscription |
+| NLE Interoperability | `FCPXML`, `EDL`, Kdenlive `.mlt`, OpenTimelineIO `.otio` | Often limited to MP4 or higher plans |
+| Python Dependencies | Zero (`dependencies = []`, stdlib only) | Heavy installers or proprietary binaries |
 
 ## Features
 
@@ -48,7 +61,13 @@ Drop a talking-head video, podcast, or screen recording into the tactile cartoon
 
 ## Quick Start
 
-Install in editable mode or from source:
+Install from PyPI:
+
+```bash
+pip install snipcut
+```
+
+Development / from source:
 
 ```bash
 pip install -e . --no-deps
