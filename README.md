@@ -1,6 +1,7 @@
 # snipcut
 
 [![PyPI](https://img.shields.io/pypi/v/snipcut.svg)](https://pypi.org/project/snipcut/)
+[![Live Demo](https://img.shields.io/badge/Website-Live%20Demo-DFB045.svg)](https://srawong1960-cloud.github.io/snipcut/)
 [![CI](https://github.com/srawong1960-cloud/snipcut/actions/workflows/ci.yml/badge.svg)](https://github.com/srawong1960-cloud/snipcut/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-58B395.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-5B9EC9.svg)](pyproject.toml)
