@@ -49,7 +49,7 @@ Drop a talking-head video, podcast, or screen recording into the tactile cartoon
 Install in editable mode or from source:
 
 ```bash
-pip install -e . --no-build-isolation --no-deps
+pip install -e . --no-deps
 ```
 
 Verify FFmpeg availability:
