@@ -2,6 +2,11 @@
 
 All notable changes to `snipcut` are documented in this file.
 
+## [0.5.1] - 2026-12-26
+
+### Changed
+- **Documentation-Only Release (No Runtime Changes)**: Updated PyPI package description and README metadata to match the latest repository status clarifying that `snipcut` is a personal, solo-maintained open-source project (MIT License) not currently accepting external pull requests or paid commissions, while remaining open to use, fork, and bug reports via GitHub Issues.
+
 ## [0.5.0] - 2026-12-19
 
 ### Added

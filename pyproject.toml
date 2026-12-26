@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "snipcut"
-version = "0.5.0"
+version = "0.5.1"
 description = "100% local-first Video & Audio Smart Cutter, Loudness Normalizer, Subtitle Burn-In, and NLE Timeline Studio powered by FFmpeg."
 readme = "README.md"
 license = { text = "MIT" }
