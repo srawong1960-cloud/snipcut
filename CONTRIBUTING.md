@@ -1,6 +1,8 @@
-# Contributing to snipcut
+# Project Notes & Engineering Standards
 
-Contributions are welcome! `snipcut` stays fast, auditable, and effortless to install by following a few core engineering principles.
+`snipcut` is currently a personal, solo-maintained project and is not accepting external pull requests or paid commissions. The source code is MIT-licensed, so you are welcome to fork and customize it for your own workflow.
+
+`snipcut` stays fast, auditable, and effortless to install by following a few core engineering principles.
 
 ## Core Principles
 

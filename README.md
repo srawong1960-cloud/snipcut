@@ -139,14 +139,9 @@ src/snipcut/
   static/        100% offline thick-outline cartoon Web Studio (HTML/CSS/JS)
 ```
 
-## Contributing / Good First Contributions
+## Project Status
 
-Contributions of all sizes are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and our issue templates to get started. Great first pull requests include:
-
-- **Creator Presets**: Add workflow profiles in `src/snipcut/presets.py` (gaming highlights, coding tutorials, interviews, ASMR, Reels).
-- **Caption Styles**: Propose new ASS/CSS caption themes in `src/snipcut/subtitles.py` (`CAPTION_STYLES`) and `src/snipcut/static/styles.css`.
-- **NLE Exporters**: Add timeline exports such as Kdenlive (`.mlt`), Shotcut, or OpenTimelineIO (`.otio`).
-- **Localization & Accessibility**: Translate Studio UI labels or improve keyboard/screen-reader workflows.
+`snipcut` is a personal, solo-maintained open-source project (MIT License). It is not currently accepting external pull requests or paid commissions. Feel free to use, fork, or report bugs via GitHub Issues.
 
 ## Local-First Privacy and Security
 
